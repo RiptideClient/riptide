@@ -13,5 +13,11 @@ target_precompile_headers(riptide_pch INTERFACE
     <print>
 )
 
+add_library(tarwi INTERFACE)
+target_include_directories(tarwi INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/tarwi
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
 include(components.cmake)
 add_subdirectory(client)

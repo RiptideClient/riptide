@@ -14,21 +14,111 @@ fun run(args: [Text]) {
     dir_create(name) failed { handle_failure() }
     dir_create("{name}/src") failed { handle_failure() }
     dir_create("{name}/include/riptide/{name}") failed { handle_failure() }
+    dir_create("{name}/test") failed { handle_failure() }
 
+    // Generate the CMakeLists.txt
     file_write("{name}/CMakeLists.txt",
-"add_library({name}
+"# Library
+add_library(riptide_{name}
     # source files
 )
 
-target_include_directories({name} PUBLIC
+target_include_directories(riptide_{name} PUBLIC
     $\{CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries({name} PRIVATE riptide_pch)"
+target_link_libraries(riptide_{name} PRIVATE
+    riptide_pch
+    tarwi
+)
+
+# Testing
+add_executable(riptide_{name}_test
+    test/run_tests.cpp
+)
+
+target_include_directories(riptide_{name}_test PRIVATE
+    $\{CMAKE_CURRENT_SOURCE_DIR}/include
+    $\{CMAKE_CURRENT_SOURCE_DIR}/test
+)
+
+target_link_libraries(riptide_{name}_test PRIVATE
+    riptide_{name}
+    riptide_pch
+    tarwi
+)
+
+add_test(NAME riptide_{name}_test COMMAND riptide_{name}_test)"
     ) failed { handle_failure() }
 
     file_append("components.cmake",
         "add_subdirectory({name})"
+    ) failed { handle_failure() }
+
+    // Generate the Tarwi package
+    file_write("{name}/test/{name}_package.h",
+"#pragma once
+
+#include <Tarwi.hpp>
+#include <TarwiConfig.h>
+#include \"example_module.h\"
+
+namespace riptide::{name}::test \{
+
+TARWI_PACKAGE(MyPackage) \{
+    TARWI_SET_NAME(\"{name}_package\");
+
+    ExampleModule example_module;
+
+    TARWI_PACKAGE_MAIN()
+    \{
+        TARWI_RUN_MODULE(example_module);
+
+        TARWI_DISPLAY_RESULTS(
+            example_module.successfull_tests,
+            example_module.failed_tests,
+            example_module.skipped_tests
+        );
+    }
+};
+
+} // namespace riptide::{name}::test"
+    ) failed { handle_failure() }
+
+    // Generate an example Tarwi module
+    file_write("{name}/test/example_module.h",
+"#pragma once
+
+#include <Tarwi.hpp>
+
+namespace riptide::{name}::test \{
+
+TARWI_MODULE(ExampleModule) \{
+    TARWI_SET_NAME(\"example_module\");
+
+    TARWI_MODULE_MAIN() \{
+        // Call units
+    }
+};
+
+} // namespace riptide::{name}::test"
+    ) failed { handle_failure() }
+
+    // Generate the tests runner
+    file_write("{name}/test/run_tests.cpp",
+"#include \"{name}_package.h\"
+
+#include <Tarwi.hpp>
+#include <TarwiConfig.h>
+#include \"{name}_package.h\"
+#include <cstdlib>
+
+int main()
+\{
+    riptide::{name}::test::MyPackage {name}_package;
+    TARWI_RUN_PACKAGE({name}_package);
+    return EXIT_SUCCESS;
+}"
     ) failed { handle_failure() }
 }
 
