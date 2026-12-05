@@ -13,5 +13,5 @@ target_precompile_headers(riptide_pch INTERFACE
     <print>
 )
 
-add_subdirectory(math)
+include(components.cmake)
 add_subdirectory(client)

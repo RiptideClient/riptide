@@ -1,0 +1,37 @@
+#!/usr/bin/env  amber
+
+import { dir_create, file_write, file_append } from "std/fs"
+import { echo_error } from "std/env"
+
+fun handle_failure() {
+    echo_error("failed to create component")
+}
+
+fun run(args: [Text]) {
+    // the component name is expected to be at args[1]
+    const name = args[1]
+
+    dir_create(name) failed { handle_failure() }
+    dir_create("{name}/src") failed { handle_failure() }
+    dir_create("{name}/include/riptide/{name}") failed { handle_failure() }
+
+    file_write("{name}/CMakeLists.txt",
+"add_library({name}
+    # source files
+)
+
+target_include_directories({name} PUBLIC
+    $\{CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries({name} PRIVATE riptide_pch)"
+    ) failed { handle_failure() }
+
+    file_append("components.cmake",
+        "add_subdirectory({name})"
+    ) failed { handle_failure() }
+}
+
+main(args) {
+    run(args)
+}

@@ -1,5 +1,5 @@
 #include <riptide/client/test.h>
-#include <riptide/math/operations.h>
+#include <riptide/net/protocol.h>
 #include <cstdlib>
 
 int main()
