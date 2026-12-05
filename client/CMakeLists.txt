@@ -1,6 +1,5 @@
 add_executable(riptide_client
     src/main.cpp
-    src/test.cpp
 )
 
 target_include_directories(riptide_client PRIVATE

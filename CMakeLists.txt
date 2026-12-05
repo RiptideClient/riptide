@@ -11,6 +11,16 @@ add_library(riptide_pch INTERFACE)
 target_precompile_headers(riptide_pch INTERFACE
     <cstdlib>
     <print>
+    <stdexcept>
+    <exception>
+    <string>
+    <vector>
+    <span>
+    <sys/socket.h>
+    <unistd.h>
+    <netdb.h>
+    <string.h>
+    <arpa/inet.h>
 )
 
 add_library(tarwi INTERFACE)

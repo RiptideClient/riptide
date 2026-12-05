@@ -1,0 +1,8 @@
+Test Minecraft server
+==================
+
+This is a test 1.8.9 Minecraft server. To run it, run the server.jar provided in this directory by running:
+
+    java -jar server.jar
+
+Because of the client limitations and our current goals, online mode and native transport are disabled, as you can see in server.properties.
