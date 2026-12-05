@@ -1,0 +1,11 @@
+#!/usr/bin/env  amber
+
+import { file_glob } from "std/fs"
+
+main {
+    const files = trust file_glob("build/*/riptide_*_test")
+
+    for f in files {
+        trust $ ./{f} $
+    }
+}

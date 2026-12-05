@@ -1,5 +1,6 @@
 {
     "files.associations": {
-        "**/scripts/newcomp": "amber"
+        "**/scripts/newcomp": "amber",
+        "**/scripts/test": "amber"
     }
 }
