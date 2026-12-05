@@ -43,15 +43,15 @@ void Socket::connect(const std::string &hostname, ServerPort port)
         throw std::runtime_error("failed to bind socket");
 }
 
-void Socket::send(std::span<const char> buf)
+void Socket::send(std::span<const unsigned char> buf)
 {
     if (::send(fd_, buf.data(), buf.size(), 0) == -1)
         throw std::runtime_error("failed to send bytes");
 }
 
-std::vector<char> Socket::receive(std::size_t count)
+std::vector<unsigned char> Socket::receive(std::size_t count)
 {
-    std::vector<char> buf;
+    std::vector<unsigned char> buf;
     buf.resize(count);
     if (::recv(fd_, buf.data(), buf.size(), 0) == -1)
         throw std::runtime_error("could not receive bytes");

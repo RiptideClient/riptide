@@ -16,6 +16,8 @@ target_precompile_headers(riptide_pch INTERFACE
     <string>
     <vector>
     <span>
+    <chrono>
+    <string_view>
     <sys/socket.h>
     <unistd.h>
     <netdb.h>

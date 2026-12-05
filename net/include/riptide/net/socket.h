@@ -19,8 +19,8 @@ public:
     Socket &operator =(Socket &&) noexcept = delete;
 
     void connect(const std::string &hostname, ServerPort port);
-    void send(std::span<const char> buf);
-    std::vector<char> receive(std::size_t count);
+    void send(std::span<const unsigned char> buf);
+    std::vector<unsigned char> receive(std::size_t count);
 
     int handle() const {
         return fd_;
