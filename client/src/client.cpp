@@ -16,7 +16,7 @@ void Client::run()
         .id = 0,
         .protocol = 47,
         .address_length = 9,
-        .address = "127.0.0.1",
+        .address = HOSTNAME,
         .port = net::DEFAULT_PORT,
         .next_state = 1
     };
