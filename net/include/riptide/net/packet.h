@@ -2,40 +2,34 @@
 
 #include <cstdint>
 #include <string>
+#include <riptide/net/types.h>
 
 namespace riptide::net {
 
-// packet length (VARINT)
-// packet ID (0x00 = Handshake) (VARINT)
-// protocol version (VARINT)
-// length of the following string
-// host
-// port25565
-// next state (VARINT)
 struct HandshakePacket {
-    std::int32_t length;
-    std::int32_t id;
-    std::int32_t protocol;
-    std::int32_t address_length;
+    VarInt length;
+    VarInt id;
+    VarInt protocol;
+    VarInt address_length;
     std::string address;
     std::uint16_t port;
-    std::int32_t next_state;
+    VarInt next_state;
 
     constexpr std::vector<std::uint8_t> serialize() const
     {
         std::vector<std::uint8_t> bytes;
 
-        bytes.push_back(static_cast<std::uint8_t>(length));
-        bytes.push_back(static_cast<std::uint8_t>(id));
-        bytes.push_back(static_cast<std::uint8_t>(protocol));
-        bytes.push_back(static_cast<std::uint8_t>(address_length));
+        push_back_varint(length, bytes);
+        push_back_varint(id, bytes);
+        push_back_varint(protocol, bytes);
+        push_back_varint(address_length, bytes);
 
         for (const auto &ch : address)
             bytes.push_back(ch);
 
         bytes.push_back(port & 0xff);
         bytes.push_back((port >> 8) & 0xff);
-        bytes.push_back(next_state);
+        push_back_varint(next_state, bytes);
 
         return bytes;
     }
@@ -49,8 +43,8 @@ struct StatusRequestPacket {
     {
         std::vector<std::uint8_t> bytes;
 
-        bytes.push_back(static_cast<std::uint8_t>(length));
-        bytes.push_back(static_cast<std::uint8_t>(id));
+        push_back_varint(length, bytes);
+        push_back_varint(id, bytes);
 
         return bytes;
     }

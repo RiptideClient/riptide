@@ -1,7 +1,9 @@
 #pragma once
 
-#include <cstddef>
 #include <riptide/net/port.h>
+#include <riptide/net/types.h>
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 #include <span>
@@ -19,8 +21,10 @@ public:
     Socket &operator =(Socket &&) noexcept = delete;
 
     void connect(const std::string &hostname, ServerPort port);
-    void send(std::span<const unsigned char> buf);
-    std::vector<unsigned char> receive(std::size_t count);
+    void send(std::span<const std::uint8_t> buf);
+    std::vector<std::uint8_t> receive(std::size_t count);
+    Byte receive_byte();
+    VarInt read_varint();
 
     int handle() const {
         return fd_;

@@ -2,5 +2,8 @@
     "files.associations": {
         "**/scripts/newcomp": "amber",
         "**/scripts/test": "amber"
-    }
+    },
+    "clangd.arguments": [
+        "--header-insertion=never"
+    ]
 }

@@ -15,7 +15,7 @@ void Client::run()
         .length = 15,
         .id = 0,
         .protocol = 47,
-        .address_length = 9,
+        .address_length = HOSTNAME.length(),
         .address = HOSTNAME,
         .port = net::DEFAULT_PORT,
         .next_state = 1

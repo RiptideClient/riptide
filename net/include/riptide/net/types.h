@@ -1,0 +1,88 @@
+#pragma once
+
+#include <cstdint>
+
+namespace riptide::net {
+
+using Byte = std::int8_t;
+
+// A signed 32-bit variable-length integer
+struct VarInt {
+    std::int32_t v = 0;
+
+    constexpr VarInt(std::int32_t value)
+        : v(value)
+    {}
+
+    constexpr bool operator ==(VarInt other) const
+    {
+        return v == other.v;
+    }
+
+    constexpr bool operator !=(VarInt other) const
+    {
+        return v != other.v;
+    }
+
+    constexpr bool operator <(VarInt other) const
+    {
+        return v < other.v;
+    }
+
+    constexpr bool operator >(VarInt other) const
+    {
+        return v > other.v;
+    }
+
+    constexpr bool operator <=(VarInt other) const
+    {
+        return v <= other.v;
+    }
+
+    constexpr bool operator >=(VarInt other) const
+    {
+        return v >= other.v;
+    }
+
+    constexpr VarInt operator +(VarInt other) const
+    {
+        return v + other.v;
+    }
+
+    constexpr VarInt operator -(VarInt other) const
+    {
+        return v - other.v;
+    }
+
+    constexpr VarInt operator *(VarInt other) const
+    {
+        return v * other.v;
+    }
+
+    constexpr VarInt operator /(VarInt other) const
+    {
+        if (other.v == 0)
+            throw std::runtime_error("VarInt divided by zero");
+        return v / other.v;
+    }
+
+    constexpr std::int8_t operator &(std::int8_t other) const
+    {
+        return v & other;
+    }
+
+    constexpr std::int8_t operator |(std::int8_t other) const
+    {
+        return v | other;
+    }
+
+    constexpr VarInt operator >>=(std::int8_t other)
+    {
+        return v >>= other;
+    }
+};
+
+// Helper that pushes back a VarInt into a std::vector<std::uint8_t>
+void push_back_varint(VarInt value, std::vector<std::uint8_t> &vector);
+
+} // namespace riptide::net

@@ -1,6 +1,7 @@
 # Library
 add_library(riptide_net
     src/socket.cpp
+    src/types.cpp
 )
 
 target_include_directories(riptide_net PUBLIC

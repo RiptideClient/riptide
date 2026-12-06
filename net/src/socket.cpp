@@ -43,19 +43,51 @@ void Socket::connect(const std::string &hostname, ServerPort port)
         throw std::runtime_error("failed to bind socket");
 }
 
-void Socket::send(std::span<const unsigned char> buf)
+void Socket::send(std::span<const std::uint8_t> buf)
 {
     if (::send(fd_, buf.data(), buf.size(), 0) == -1)
         throw std::runtime_error("failed to send bytes");
 }
 
-std::vector<unsigned char> Socket::receive(std::size_t count)
+std::vector<std::uint8_t> Socket::receive(std::size_t count)
 {
-    std::vector<unsigned char> buf;
+    std::vector<std::uint8_t> buf;
     buf.resize(count);
     if (::recv(fd_, buf.data(), buf.size(), 0) == -1)
         throw std::runtime_error("could not receive bytes");
     return buf;
+}
+
+Byte Socket::receive_byte()
+{
+    Byte byte = 0;
+    if (::recv(fd_, &byte, sizeof(byte), 0) == -1)
+        throw std::runtime_error("could not receive byte");
+    return byte;
+}
+
+VarInt Socket::read_varint()
+{
+    const int SEGMENT_BITS = 0x7f;
+    const int CONTINUE_BIT = 0x80;
+
+    VarInt value = 0;
+    int pos = 0;
+    Byte curr_byte = 0;
+
+    while (true) {
+        curr_byte = receive_byte();
+        value.v |= (curr_byte & SEGMENT_BITS) << pos;
+
+        if ((curr_byte & CONTINUE_BIT) == 0)
+            break;
+
+        pos += 7;
+        if (pos >= 32)
+            throw std::runtime_error("VarInt is too big");
+    }
+
+    return value;
 }
 
 } // namespace riptide::net

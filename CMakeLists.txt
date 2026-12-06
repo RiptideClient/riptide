@@ -10,6 +10,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_library(riptide_pch INTERFACE)
 target_precompile_headers(riptide_pch INTERFACE
     <cstdlib>
+    <cstdint>
+    <cstddef>
     <print>
     <stdexcept>
     <exception>
