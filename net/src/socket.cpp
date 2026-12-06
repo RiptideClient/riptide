@@ -49,7 +49,7 @@ void Socket::send(std::span<const std::uint8_t> buf)
         throw utils::RiptideException("failed to send bytes");
 }
 
-std::vector<std::uint8_t> Socket::receive(std::size_t count)
+std::vector<std::uint8_t> Socket::receive(std::size_t count) const
 {
     std::vector<std::uint8_t> buf;
     buf.resize(count);
@@ -58,7 +58,7 @@ std::vector<std::uint8_t> Socket::receive(std::size_t count)
     return buf;
 }
 
-Byte Socket::receive_byte()
+Byte Socket::receive_byte() const
 {
     Byte byte = 0;
     if (::recv(fd_, &byte, sizeof(byte), 0) == -1)
@@ -66,7 +66,7 @@ Byte Socket::receive_byte()
     return byte;
 }
 
-VarInt Socket::read_varint()
+VarInt Socket::receive_varint() const
 {
     const int SEGMENT_BITS = 0x7f;
     const int CONTINUE_BIT = 0x80;

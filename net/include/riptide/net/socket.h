@@ -22,9 +22,9 @@ public:
 
     void connect(const std::string &hostname, ServerPort port);
     void send(std::span<const std::uint8_t> buf);
-    std::vector<std::uint8_t> receive(std::size_t count);
-    Byte receive_byte();
-    VarInt read_varint();
+    std::vector<std::uint8_t> receive(std::size_t count) const;
+    Byte receive_byte() const;
+    VarInt receive_varint() const;
 
     int handle() const {
         return fd_;

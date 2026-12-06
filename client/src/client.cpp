@@ -24,11 +24,7 @@ void Client::run()
     socket.send(status_request_packet.serialize());
     utils::ok("sent status request packet");
 
-    net::ResponsePacket response_packet(
-        socket.read_varint(),
-        socket.read_varint(),
-        socket.receive(static_cast<std::size_t>(socket.read_varint().v))
-    );
+    auto response_packet = net::read_packet<net::ResponsePacket>(socket);
 
     utils::info("response length = {}", response_packet.length.v);
     utils::info("response id = {}", response_packet.id.v);

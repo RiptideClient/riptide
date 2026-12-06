@@ -2,8 +2,10 @@
 
 #include <cstdint>
 #include <utility>
+#include <type_traits>
 #include <riptide/net/types.h>
 #include <riptide/net/protocol.h>
+#include <riptide/net/socket.h>
 
 namespace riptide::net {
 
@@ -82,5 +84,27 @@ struct ResponsePacket {
         : length(length), id(id), json(json)
     {}
 };
+
+template<typename T>
+concept ClientboundPacket = std::is_same_v<T, ResponsePacket>;
+
+template<typename T>
+concept ServerboundPacket = std::is_same_v<T, HandshakePacket>
+    || std::is_same_v<T, StatusRequestPacket>;
+
+template<typename T>
+concept Packet = ClientboundPacket<T> || ClientboundPacket<T>;
+
+template<ClientboundPacket T>
+T read_packet(const Socket &socket)
+{
+    if constexpr (std::is_same_v<T, ResponsePacket>) {
+        return {
+            socket.receive_varint(),
+            socket.receive_varint(),
+            socket.receive(static_cast<std::size_t>(socket.receive_varint().v))
+        };
+    }
+}
 
 } // namespace riptide::net
