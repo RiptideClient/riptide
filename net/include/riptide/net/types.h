@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <bit>
 
 namespace riptide::net {
 
@@ -92,6 +93,14 @@ struct VarInt {
     constexpr VarInt operator >>=(std::int8_t other)
     {
         return v >>= other;
+    }
+
+    // Size of the encoded value
+    constexpr std::size_t size() const noexcept
+    {
+        const auto v2 = static_cast<std::uint32_t>(v);
+        const int bits = std::bit_width(v | 1u);
+        return static_cast<std::size_t>((bits + 6) / 7);
     }
 };
 

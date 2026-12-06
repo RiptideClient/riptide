@@ -13,6 +13,17 @@ struct HandshakePacket {
     UnsignedShort port;
     VarInt next_state;
 
+    constexpr HandshakePacket(VarInt protocol, String address, UnsignedShort port)
+        : protocol(protocol),
+        address(address),
+        port(port)
+    {
+        id = 0;
+        next_state = 1;
+        length = id.size() + protocol.size() + address.length().size()
+            + address.length().v + sizeof(port) + next_state.size();
+    }
+
     constexpr std::vector<std::uint8_t> serialize() const
     {
         std::vector<std::uint8_t> bytes;
@@ -36,6 +47,12 @@ struct HandshakePacket {
 struct StatusRequestPacket {
     VarInt length;
     VarInt id;
+
+    constexpr StatusRequestPacket()
+        : id(0)
+    {
+        length = id.size();
+    }
 
     constexpr std::vector<std::uint8_t> serialize() const
     {
