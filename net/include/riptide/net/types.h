@@ -4,7 +4,18 @@
 
 namespace riptide::net {
 
+using Boolean = bool;
 using Byte = std::int8_t;
+using UnsignedByte = std::uint8_t;
+using Short = std::int16_t;
+using UnsignedShort = std::uint16_t;
+using Int = std::int32_t;
+using Long = std::int64_t;
+using Float = float;
+using Double = double;
+
+inline constexpr Boolean TRUE = 0x01;
+inline constexpr Boolean FALSE = 0x00;
 
 // A signed 32-bit variable-length integer
 struct VarInt {

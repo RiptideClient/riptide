@@ -10,7 +10,7 @@ struct HandshakePacket {
     VarInt id;
     VarInt protocol;
     String address;
-    std::uint16_t port;
+    UnsignedShort port;
     VarInt next_state;
 
     constexpr std::vector<std::uint8_t> serialize() const
@@ -34,8 +34,8 @@ struct HandshakePacket {
 };
 
 struct StatusRequestPacket {
-    std::int32_t length;
-    std::int32_t id;
+    VarInt length;
+    VarInt id;
 
     constexpr std::vector<std::uint8_t> serialize() const
     {
