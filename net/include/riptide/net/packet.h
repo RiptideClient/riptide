@@ -1,26 +1,30 @@
 #pragma once
 
 #include <cstdint>
+#include <utility>
 #include <riptide/net/types.h>
+#include <riptide/net/protocol.h>
 
 namespace riptide::net {
 
 struct HandshakePacket {
     VarInt length;
     VarInt id;
-    VarInt protocol;
+    ProtocolVersion protocol;
     String address;
     UnsignedShort port;
     VarInt next_state;
 
-    constexpr HandshakePacket(VarInt protocol, String address, UnsignedShort port)
+    constexpr HandshakePacket(ProtocolVersion protocol, String address, UnsignedShort port)
         : protocol(protocol),
         address(address),
         port(port)
     {
+        VarInt varint_protocol = std::to_underlying(protocol);
+
         id = 0;
         next_state = 1;
-        length = id.size() + protocol.size() + address.length().size()
+        length = id.size() + varint_protocol.size() + address.length().size()
             + address.length().v + sizeof(port) + next_state.size();
     }
 
@@ -30,7 +34,7 @@ struct HandshakePacket {
 
         push_back_varint(length, bytes);
         push_back_varint(id, bytes);
-        push_back_varint(protocol, bytes);
+        push_back_varint(std::to_underlying(protocol), bytes);
         push_back_varint(address.length(), bytes);
 
         for (const auto &ch : address)

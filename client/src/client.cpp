@@ -11,7 +11,8 @@ void Client::run()
 {
     const std::string HOSTNAME = "127.0.0.1";
 
-    net::HandshakePacket handshake_packet(47, HOSTNAME, net::DEFAULT_PORT);
+    net::HandshakePacket handshake_packet(net::ProtocolVersion::V47,
+        HOSTNAME, net::DEFAULT_PORT);
     net::StatusRequestPacket status_request_packet;
 
     net::Socket socket;
