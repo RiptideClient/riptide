@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
 #include <riptide/net/types.h>
 
 namespace riptide::net {
@@ -10,8 +9,7 @@ struct HandshakePacket {
     VarInt length;
     VarInt id;
     VarInt protocol;
-    VarInt address_length;
-    std::string address;
+    String address;
     std::uint16_t port;
     VarInt next_state;
 
@@ -22,7 +20,7 @@ struct HandshakePacket {
         push_back_varint(length, bytes);
         push_back_varint(id, bytes);
         push_back_varint(protocol, bytes);
-        push_back_varint(address_length, bytes);
+        push_back_varint(address.length(), bytes);
 
         for (const auto &ch : address)
             bytes.push_back(ch);

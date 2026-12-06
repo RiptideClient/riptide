@@ -16,7 +16,6 @@ TARWI_MODULE(PacketModule) {
             .length = 15,
             .id = 0,
             .protocol = 47,
-            .address_length = 9,
             .address = "127.0.0.1",
             .port = DEFAULT_PORT,
             .next_state = 1

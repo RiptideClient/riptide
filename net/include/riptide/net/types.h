@@ -10,6 +10,8 @@ using Byte = std::int8_t;
 struct VarInt {
     std::int32_t v = 0;
 
+    constexpr VarInt() = default;
+
     constexpr VarInt(std::int32_t value)
         : v(value)
     {}
@@ -80,6 +82,40 @@ struct VarInt {
     {
         return v >>= other;
     }
+};
+
+// A string, prefixed by its length.
+class String {
+public:
+    constexpr String() = default;
+
+    constexpr String(const char *str)
+        : str_(str), length_(strlen(str))
+    {}
+
+    constexpr String(const std::string &str)
+        : str_(str), length_(str.length())
+    {}
+
+    constexpr VarInt length() const {
+        return length_;
+    }
+
+    constexpr const std::string &data() const {
+        return str_;
+    }
+
+    constexpr auto begin() const {
+        return str_.begin();
+    }
+
+    constexpr auto end() const {
+        return str_.end();
+    }
+
+private:
+    std::string str_{};
+    VarInt length_{};
 };
 
 // Helper that pushes back a VarInt into a std::vector<std::uint8_t>
