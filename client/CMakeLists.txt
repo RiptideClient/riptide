@@ -10,6 +10,7 @@ target_include_directories(riptide_client PRIVATE
 target_link_libraries(riptide_client PRIVATE
     riptide_pch
     tarwi
+    json
     riptide_net
     riptide_utils
 )

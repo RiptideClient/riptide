@@ -27,12 +27,18 @@ target_precompile_headers(riptide_pch INTERFACE
     <netdb.h>
     <string.h>
     <arpa/inet.h>
+    <third_party/nlohmann/json.hpp>
 )
 
 add_library(tarwi INTERFACE)
 target_include_directories(tarwi INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/tarwi
     ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+add_library(json INTERFACE)
+target_include_directories(json INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/nlohmann
 )
 
 include(components.cmake)

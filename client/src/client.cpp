@@ -3,7 +3,7 @@
 #include <riptide/net/port.h>
 #include <riptide/net/packet.h>
 #include <riptide/utils/logging.h>
-#include <string_view>
+#include <json.hpp>
 
 namespace riptide::client {
 
@@ -31,10 +31,19 @@ void Client::run()
     auto rsp_state = socket.read_varint();
     utils::info("response JSON string length = {}", rsp_state.v);
     auto rsp_json = socket.receive(rsp_len.v);
-    utils::info("response JSON string = {}", std::string_view{
-        reinterpret_cast<const char *>(rsp_json.data()),
-        rsp_json.size()
-    });
+
+    nlohmann::json data = nlohmann::json::parse(rsp_json);
+    utils::info("server info:\n"
+        "Description: {}\n"
+        "Max players: {}\n"
+        "Online players: {}\n"
+        "Minecraft version: {}\n"
+        "Protocol version: {}"
+    , std::string{data["description"]},
+    int{data["players"]["max"]},
+    int{data["players"]["online"]},
+    std::string{data["version"]["name"]},
+    int{data["version"]["protocol"]});
 
     utils::ok("disconnected from server");
 }
