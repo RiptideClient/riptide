@@ -1,7 +1,7 @@
 # Contributing
 
 > [!NOTE]
-> TODO: Coding style guide
+> TODO: Coding style guide  
 > TODO: Project architecture guide
 
 Contributions are welcome!  
