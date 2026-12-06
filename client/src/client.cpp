@@ -24,15 +24,17 @@ void Client::run()
     socket.send(status_request_packet.serialize());
     utils::ok("sent status request packet");
 
-    auto rsp_len = socket.read_varint();
-    utils::info("response length = {}", rsp_len.v);
-    auto rsp_id = socket.read_varint();
-    utils::info("response id = {}", rsp_id.v);
-    auto rsp_state = socket.read_varint();
-    utils::info("response JSON string length = {}", rsp_state.v);
-    auto rsp_json = socket.receive(rsp_len.v);
+    net::ResponsePacket response_packet(
+        socket.read_varint(),
+        socket.read_varint(),
+        socket.receive(static_cast<std::size_t>(socket.read_varint().v))
+    );
 
-    nlohmann::json data = nlohmann::json::parse(rsp_json);
+    utils::info("response length = {}", response_packet.length.v);
+    utils::info("response id = {}", response_packet.id.v);
+    utils::info("response JSON string length = {}", response_packet.json.length().v);
+
+    nlohmann::json data = nlohmann::json::parse(response_packet.json);
     utils::info("server info:\n"
         "Description: {}\n"
         "Max players: {}\n"

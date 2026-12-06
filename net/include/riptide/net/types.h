@@ -117,6 +117,12 @@ public:
         : str_(str), length_(str.length())
     {}
 
+    constexpr String(const std::vector<std::uint8_t> &vec)
+    {
+        for (auto &ch : vec)
+            str_ += ch;
+    }
+
     constexpr VarInt length() const {
         return length_;
     }

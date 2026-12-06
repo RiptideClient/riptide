@@ -7,6 +7,9 @@
 
 namespace riptide::net {
 
+// Each packet has a serialize() method which returns a std::vector<std::uint8_t>.
+// I don't know if this is the best way to design it however.
+
 struct HandshakePacket {
     VarInt length;
     VarInt id;
@@ -67,6 +70,17 @@ struct StatusRequestPacket {
 
         return bytes;
     }
+};
+
+struct ResponsePacket {
+    VarInt length;
+    VarInt id;
+    String json;
+
+    // Nothing is computed here as this packet is sent by the server
+    constexpr ResponsePacket(VarInt length, VarInt id, String json)
+        : length(length), id(id), json(json)
+    {}
 };
 
 } // namespace riptide::net
