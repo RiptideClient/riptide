@@ -118,6 +118,7 @@ public:
     {}
 
     constexpr String(const std::vector<std::uint8_t> &vec)
+        : length_(vec.size() - 1)
     {
         for (auto &ch : vec)
             str_ += ch;
