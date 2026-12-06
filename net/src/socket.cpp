@@ -1,5 +1,5 @@
 #include <riptide/net/socket.h>
-#include <stdexcept>
+#include <riptide/utils/error.h>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -14,7 +14,7 @@ int create_socket()
 {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd == -1)
-        throw std::runtime_error("could not create socket");
+        throw utils::RiptideException("could not create socket");
     return fd;
 }
 
@@ -37,16 +37,16 @@ void Socket::connect(const std::string &hostname, ServerPort port)
     server.sin_port = htons(port);
 
     if (inet_pton(AF_INET, hostname.c_str(), &server.sin_addr) == -1)
-        throw std::runtime_error("invalid address family");
+        throw utils::RiptideException("invalid address family");
 
     if (::connect(fd_, reinterpret_cast<sockaddr *>(&server), sizeof(server)) == -1)
-        throw std::runtime_error("failed to bind socket");
+        throw utils::RiptideException("failed to bind socket");
 }
 
 void Socket::send(std::span<const std::uint8_t> buf)
 {
     if (::send(fd_, buf.data(), buf.size(), 0) == -1)
-        throw std::runtime_error("failed to send bytes");
+        throw utils::RiptideException("failed to send bytes");
 }
 
 std::vector<std::uint8_t> Socket::receive(std::size_t count)
@@ -54,7 +54,7 @@ std::vector<std::uint8_t> Socket::receive(std::size_t count)
     std::vector<std::uint8_t> buf;
     buf.resize(count);
     if (::recv(fd_, buf.data(), buf.size(), 0) == -1)
-        throw std::runtime_error("could not receive bytes");
+        throw utils::RiptideException("could not receive bytes");
     return buf;
 }
 
@@ -62,7 +62,7 @@ Byte Socket::receive_byte()
 {
     Byte byte = 0;
     if (::recv(fd_, &byte, sizeof(byte), 0) == -1)
-        throw std::runtime_error("could not receive byte");
+        throw utils::RiptideException("could not receive byte");
     return byte;
 }
 
@@ -84,7 +84,7 @@ VarInt Socket::read_varint()
 
         pos += 7;
         if (pos >= 32)
-            throw std::runtime_error("VarInt is too big");
+            throw utils::RiptideException("VarInt is too big");
     }
 
     return value;

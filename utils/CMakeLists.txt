@@ -1,6 +1,6 @@
 # Library
 add_library(riptide_utils
-    src/empty.cpp
+    src/error.cpp
 )
 
 target_include_directories(riptide_utils PUBLIC

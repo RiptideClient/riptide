@@ -11,6 +11,7 @@ target_include_directories(riptide_net PUBLIC
 target_link_libraries(riptide_net PRIVATE
     riptide_pch
     tarwi
+    riptide_utils
 )
 
 # Testing
