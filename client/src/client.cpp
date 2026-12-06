@@ -24,10 +24,16 @@ void Client::run()
     socket.send(status_request_packet.serialize());
     utils::ok("sent status request packet");
 
-    auto bytes = socket.receive(65535);
-    utils::info("received: {}", std::string_view{
-        reinterpret_cast<const char *>(bytes.data()),
-        bytes.size()
+    auto rsp_len = socket.read_varint();
+    utils::info("response length = {}", rsp_len.v);
+    auto rsp_id = socket.read_varint();
+    utils::info("response id = {}", rsp_id.v);
+    auto rsp_state = socket.read_varint();
+    utils::info("response JSON string length = {}", rsp_state.v);
+    auto rsp_json = socket.receive(rsp_len.v);
+    utils::info("response JSON string = {}", std::string_view{
+        reinterpret_cast<const char *>(rsp_json.data()),
+        rsp_json.size()
     });
 
     utils::ok("disconnected from server");
