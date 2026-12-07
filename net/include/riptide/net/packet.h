@@ -9,6 +9,12 @@
 
 namespace riptide::net {
 
+enum class State {
+    Handshake = 0,
+    Status = 1,
+    Login = 2
+};
+
 // Each packet has a serialize() method which returns a std::vector<std::uint8_t>.
 // I don't know if this is the best way to design it however.
 
@@ -18,7 +24,7 @@ struct HandshakePacket {
     ProtocolVersion protocol;
     String address;
     UnsignedShort port;
-    VarInt next_state;
+    State next_state;
 
     constexpr HandshakePacket(ProtocolVersion protocol, String address, UnsignedShort port)
         : protocol(protocol),
@@ -28,9 +34,10 @@ struct HandshakePacket {
         VarInt varint_protocol = std::to_underlying(protocol);
 
         id = 0;
-        next_state = 1;
+        next_state = State::Status;
+        VarInt next_state_vi = std::to_underlying(next_state);
         length = id.size() + varint_protocol.size() + address.length().size()
-            + address.length().v + sizeof(port) + next_state.size();
+            + address.length().v + sizeof(port) + next_state_vi.size();
     }
 
     constexpr std::vector<std::uint8_t> serialize() const
@@ -47,7 +54,7 @@ struct HandshakePacket {
 
         bytes.push_back(port & 0xff);
         bytes.push_back((port >> 8) & 0xff);
-        push_back_varint(next_state, bytes);
+        push_back_varint(std::to_underlying(next_state), bytes);
 
         return bytes;
     }
