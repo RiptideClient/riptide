@@ -13,7 +13,7 @@ TARWI_MODULE(PacketModule) {
     TARWI_UNIT(unit_serialize)
     {
         HandshakePacket handshake_packet(net::ProtocolVersion::V47,
-            "127.0.0.1", DEFAULT_PORT);
+            "127.0.0.1", DEFAULT_PORT, State::Status);
 
         std::vector<std::uint8_t> expected = {
             15, 0, 47, 9, '1', '2', '7', '.', '0', '.', '0', '.', '1', 0xdd, 0x63, 1

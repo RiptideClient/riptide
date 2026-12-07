@@ -6,6 +6,8 @@
 #include <riptide/net/types.h>
 #include <riptide/net/protocol.h>
 #include <riptide/net/socket.h>
+#include <riptide/utils/error.h>
+#include <riptide/utils/logging.h>
 
 namespace riptide::net {
 
@@ -26,16 +28,17 @@ struct HandshakePacket {
     UnsignedShort port;
     State next_state;
 
-    constexpr HandshakePacket(ProtocolVersion protocol, String address, UnsignedShort port)
-        : protocol(protocol),
+    constexpr HandshakePacket(ProtocolVersion protocol, String address,
+        UnsignedShort port, State next_state)
+    : protocol(protocol),
         address(address),
-        port(port)
+        port(port),
+        next_state(next_state)
     {
         VarInt varint_protocol = std::to_underlying(protocol);
+        VarInt next_state_vi = std::to_underlying(next_state);
 
         id = 0;
-        next_state = State::Status;
-        VarInt next_state_vi = std::to_underlying(next_state);
         length = id.size() + varint_protocol.size() + address.length().size()
             + address.length().v + sizeof(port) + next_state_vi.size();
     }
@@ -47,8 +50,8 @@ struct HandshakePacket {
         push_back_varint(length, bytes);
         push_back_varint(id, bytes);
         push_back_varint(std::to_underlying(protocol), bytes);
-        push_back_varint(address.length(), bytes);
 
+        push_back_varint(address.length(), bytes);
         for (const auto &ch : address)
             bytes.push_back(ch);
 
@@ -81,23 +84,56 @@ struct StatusRequestPacket {
     }
 };
 
+struct LoginStartPacket {
+    VarInt length;
+    VarInt id;
+    String username;
+
+    constexpr LoginStartPacket(const std::string &name)
+        : username(name)
+    {
+        id = 0;
+        length = id.size() + username.length().size() + username.length().v;
+    }
+
+    constexpr std::vector<std::uint8_t> serialize() const
+    {
+        std::vector<std::uint8_t> bytes;
+
+        push_back_varint(length, bytes);
+        push_back_varint(id, bytes);
+
+        push_back_varint(username.length(), bytes);
+        for (const auto &ch : username)
+            bytes.push_back(ch);
+
+        return bytes;
+    }
+};
+
+// The packets below are sent by the server
+
 struct ResponsePacket {
     VarInt length;
     VarInt id;
     String json;
+};
 
-    // Nothing is computed here as this packet is sent by the server
-    constexpr ResponsePacket(VarInt length, VarInt id, String json)
-        : length(length), id(id), json(json)
-    {}
+struct LoginSuccessPacket {
+    VarInt length;
+    VarInt id;
+    String uuid;
+    String username;
 };
 
 template<typename T>
-concept ClientboundPacket = std::is_same_v<T, ResponsePacket>;
+concept ClientboundPacket = std::is_same_v<T, ResponsePacket>
+    || std::is_same_v<T, LoginSuccessPacket>;
 
 template<typename T>
 concept ServerboundPacket = std::is_same_v<T, HandshakePacket>
-    || std::is_same_v<T, StatusRequestPacket>;
+    || std::is_same_v<T, StatusRequestPacket>
+    || std::is_same_v<T, LoginStartPacket>;
 
 template<typename T>
 concept Packet = ClientboundPacket<T> || ClientboundPacket<T>;
@@ -111,6 +147,15 @@ T read_packet(const Socket &socket)
             socket.receive_varint(),
             socket.receive(static_cast<std::size_t>(socket.receive_varint().v))
         };
+    } else if constexpr (std::is_same_v<T, LoginSuccessPacket>) {
+        return {
+            socket.receive_varint(),
+            socket.receive_varint(),
+            socket.receive(static_cast<std::size_t>(socket.receive_varint().v)),
+            socket.receive(static_cast<std::size_t>(socket.receive_varint().v))
+        };
+    } else {
+        throw utils::RiptideException("received unsupported packet");
     }
 }
 

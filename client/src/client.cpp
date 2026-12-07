@@ -9,15 +9,19 @@ namespace riptide::client {
 
 void Client::run()
 {
-    const std::string HOSTNAME = "127.0.0.1";
+    display_server_status();
+    login();
+}
+
+void Client::display_server_status()
+{
+    net::Socket socket;
+    socket.connect(HOSTNAME_, net::DEFAULT_PORT);
+    utils::ok("connected to server {} on port {}", HOSTNAME_, net::DEFAULT_PORT);
 
     net::HandshakePacket handshake_packet(net::ProtocolVersion::V47,
-        HOSTNAME, net::DEFAULT_PORT);
+        HOSTNAME_, net::DEFAULT_PORT, net::State::Status);
     net::StatusRequestPacket status_request_packet;
-
-    net::Socket socket;
-    socket.connect(HOSTNAME, net::DEFAULT_PORT);
-    utils::ok("connected to server {} on port {}", HOSTNAME, net::DEFAULT_PORT);
 
     socket.send(handshake_packet.serialize());
     utils::ok("sent handshake packet");
@@ -44,6 +48,29 @@ void Client::run()
     int{data["version"]["protocol"]});
 
     utils::ok("disconnected from server");
+}
+
+void Client::login()
+{
+    net::Socket socket;
+    socket.connect(HOSTNAME_, net::DEFAULT_PORT);
+    utils::ok("connected to server {} on port {}", HOSTNAME_, net::DEFAULT_PORT);
+
+    net::HandshakePacket handshake_packet(net::ProtocolVersion::V47,
+        HOSTNAME_, net::DEFAULT_PORT, net::State::Login);
+    net::LoginStartPacket login_start_packet("Steve");
+
+    socket.send(handshake_packet.serialize());
+    utils::ok("sent handshake packet");
+    socket.send(login_start_packet.serialize());
+    utils::ok("sent login start packet");
+
+    auto login_success_packet = net::read_packet<net::LoginSuccessPacket>(socket);
+
+    utils::info("response length = {}", login_success_packet.length.v);
+    utils::info("response id = {}", login_success_packet.id.v);
+    utils::info("response uuid = {}", login_success_packet.uuid.data());
+    utils::info("response username = {}", login_success_packet.username.data());
 }
 
 } // namespace riptide::client

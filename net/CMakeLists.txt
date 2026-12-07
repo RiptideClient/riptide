@@ -8,9 +8,11 @@ target_include_directories(riptide_net PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries(riptide_net PRIVATE
+target_link_libraries(riptide_net
+PRIVATE
     riptide_pch
     tarwi
+PUBLIC
     riptide_utils
 )
 
