@@ -30,10 +30,6 @@ void Client::display_server_status()
 
     auto response_packet = net::read_packet<net::ResponsePacket>(socket);
 
-    utils::info("response length = {}", response_packet.length.v);
-    utils::info("response id = {}", response_packet.id.v);
-    utils::info("response JSON string length = {}", response_packet.json.length().v);
-
     nlohmann::json data = nlohmann::json::parse(response_packet.json);
     utils::info("server info:\n"
         "Description: {}\n"
@@ -67,10 +63,10 @@ void Client::login()
 
     auto login_success_packet = net::read_packet<net::LoginSuccessPacket>(socket);
 
-    utils::info("response length = {}", login_success_packet.length.v);
-    utils::info("response id = {}", login_success_packet.id.v);
-    utils::info("response uuid = {}", login_success_packet.uuid.data());
-    utils::info("response username = {}", login_success_packet.username.data());
+    utils::ok("logged in as {} with UUID {}", login_success_packet.username.data(),
+        login_success_packet.uuid.data());
+
+    utils::ok("disconnected from server");
 }
 
 } // namespace riptide::client
