@@ -111,6 +111,29 @@ struct LoginStartPacket {
     }
 };
 
+struct KeepAliveClientPacket {
+    VarInt length;
+    VarInt id;
+    VarInt rid;
+
+    constexpr KeepAliveClientPacket(VarInt rid)
+        : id(0), rid(rid)
+    {
+        length = id.size() + rid.size();
+    }
+
+    constexpr std::vector<std::uint8_t> serialize() const
+    {
+        std::vector<std::uint8_t> bytes;
+
+        push_back_varint(length, bytes);
+        push_back_varint(id, bytes);
+        push_back_varint(rid, bytes);
+
+        return bytes;
+    }
+};
+
 // The packets below are sent by the server
 
 struct ResponsePacket {
@@ -124,6 +147,12 @@ struct LoginSuccessPacket {
     VarInt id;
     String uuid;
     String username;
+};
+
+struct KeepAliveServerPacket {
+    VarInt length;
+    VarInt id;
+    VarInt keepalive_id;
 };
 
 template<typename T>

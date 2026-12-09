@@ -25,6 +25,7 @@ public:
     std::vector<std::uint8_t> receive(std::size_t count) const;
     Byte receive_byte() const;
     VarInt receive_varint() const;
+    VarLong receive_varlong() const;
 
     int handle() const {
         return fd_;

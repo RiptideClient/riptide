@@ -7,6 +7,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+option(ENABLE_SANITIZERS OFF)
+
+if(ENABLE_SANITIZERS)
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -g -O0)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 add_library(riptide_pch INTERFACE)
 target_precompile_headers(riptide_pch INTERFACE
     <cstdlib>

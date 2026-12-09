@@ -1,5 +1,6 @@
 #include <riptide/net/socket.h>
 #include <riptide/utils/error.h>
+#include <riptide/utils/logging.h>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -51,10 +52,22 @@ void Socket::send(std::span<const std::uint8_t> buf)
 
 std::vector<std::uint8_t> Socket::receive(std::size_t count) const
 {
-    std::vector<std::uint8_t> buf;
-    buf.resize(count);
-    if (::recv(fd_, buf.data(), buf.size(), 0) == -1)
-        throw utils::RiptideException("could not receive bytes");
+    std::vector<std::uint8_t> buf(count);
+
+    std::size_t got = 0;
+    while (got < count) {
+        auto result = ::recv(fd_, buf.data() + got, count - got, 0);
+        if (result == 0)
+            throw utils::RiptideException("connection closed by server");
+        if (result == -1) {
+            if (errno == EINTR)
+                continue;
+            throw utils::RiptideException("failed to read bytes");
+        }
+
+        got += static_cast<std::size_t>(result);
+    }
+
     return buf;
 }
 
@@ -85,6 +98,30 @@ VarInt Socket::receive_varint() const
         pos += 7;
         if (pos >= 32)
             throw utils::RiptideException("VarInt is too big");
+    }
+
+    return value;
+}
+
+VarLong Socket::receive_varlong() const
+{
+    const int SEGMENT_BITS = 0x7f;
+    const int CONTINUE_BIT = 0x80;
+
+    VarLong value = 0;
+    int pos = 0;
+    Byte curr_byte = 0;
+
+    while (true) {
+        curr_byte = receive_byte();
+        value.v |= (static_cast<std::uint64_t>(curr_byte & SEGMENT_BITS)) << pos;
+
+        if ((curr_byte & CONTINUE_BIT) == 0)
+            break;
+
+        pos += 7;
+        if (pos >= 64)
+            throw utils::RiptideException("VarLong is too big");
     }
 
     return value;
