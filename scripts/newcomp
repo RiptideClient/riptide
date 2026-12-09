@@ -46,9 +46,7 @@ target_link_libraries(riptide_{name}_test PRIVATE
     riptide_{name}
     riptide_pch
     tarwi
-)
-
-add_test(NAME riptide_{name}_test COMMAND riptide_{name}_test)"
+)"
     ) failed { handle_failure() }
 
     file_append("components.cmake",

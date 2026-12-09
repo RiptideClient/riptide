@@ -1,3 +1,7 @@
+# Custom options:
+# - ENABLE_SANITIZERS: enable address sanitizers, not recommended in release builds
+#
+
 cmake_minimum_required(VERSION 4.4)
 
 project(riptide LANGUAGES CXX)

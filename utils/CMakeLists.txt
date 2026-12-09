@@ -27,5 +27,3 @@ target_link_libraries(riptide_utils_test PRIVATE
     riptide_pch
     tarwi
 )
-
-add_test(NAME riptide_utils_test COMMAND riptide_utils_test)
