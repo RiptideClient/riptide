@@ -155,9 +155,16 @@ struct KeepAliveServerPacket {
     VarInt keepalive_id;
 };
 
+struct DisconnectPacket {
+    VarInt length;
+    VarInt id;
+    String reason;
+};
+
 template<typename T>
 concept ClientboundPacket = std::is_same_v<T, ResponsePacket>
-    || std::is_same_v<T, LoginSuccessPacket>;
+    || std::is_same_v<T, LoginSuccessPacket>
+    || std::is_same_v<T, DisconnectPacket>;
 
 template<typename T>
 concept ServerboundPacket = std::is_same_v<T, HandshakePacket>
@@ -181,6 +188,12 @@ T read_packet(const Socket &socket)
             socket.receive_varint(),
             socket.receive_varint(),
             socket.receive(static_cast<std::size_t>(socket.receive_varint().v)),
+            socket.receive(static_cast<std::size_t>(socket.receive_varint().v))
+        };
+    } else if constexpr (std::is_same_v<T, DisconnectPacket>) {
+        return {
+            socket.receive_varint(),
+            socket.receive_varint(),
             socket.receive(static_cast<std::size_t>(socket.receive_varint().v))
         };
     } else {

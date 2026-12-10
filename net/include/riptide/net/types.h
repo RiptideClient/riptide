@@ -238,5 +238,6 @@ void push_back_varint(VarInt value, std::vector<std::uint8_t> &vector);
 void push_back_varlong(VarLong value, std::vector<std::uint8_t> &vector);
 
 VarInt read_varint(const std::vector<uint8_t> &buf, size_t &offset);
+String read_string(const std::vector<std::uint8_t> &buf, size_t &offset);
 
 } // namespace riptide::net

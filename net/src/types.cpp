@@ -47,4 +47,17 @@ VarInt read_varint(const std::vector<uint8_t> &buf, size_t &offset)
     return value;
 }
 
+String read_string(const std::vector<std::uint8_t> &buf, size_t &offset)
+{
+    auto length = read_varint(buf, offset);
+    auto len = static_cast<std::size_t>(length.v);
+    if (len > buf.size() - offset)
+        throw utils::RiptideException("String truncated");
+
+    std::string str(reinterpret_cast<const char *>(buf.data() + offset), len);
+    offset += len;
+
+    return {str};
+}
+
 } // namespace riptide::net

@@ -66,16 +66,26 @@ void Client::login()
     utils::ok("logged in as {} with UUID {}", login_success_packet.username.data(),
         login_success_packet.uuid.data());
 
-    while (true) {
+    playing_ = true;
+    while (playing_) {
         auto packet_length = socket.receive_varint();
         auto payload = socket.receive(packet_length.v);
         std::size_t offset = 0;
         auto packet_id = net::read_varint(payload, offset);
 
         switch (packet_id.v) {
-        case 0: {
+        case 0x00: {
             net::KeepAliveClientPacket keepalive_packet(net::read_varint(payload, offset));
             socket.send(keepalive_packet.serialize());
+            break;
+        }
+        case 0x40: {
+            net::DisconnectPacket disconnect_packet;
+            disconnect_packet.length = packet_length;
+            disconnect_packet.id = packet_id;
+            disconnect_packet.reason = net::read_string(payload, offset);
+            utils::info("disconnected by server because: {}", disconnect_packet.reason.data());
+            playing_ = false;
             break;
         }
         default:
