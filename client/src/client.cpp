@@ -23,9 +23,9 @@ void Client::display_server_status()
         HOSTNAME_, net::DEFAULT_PORT, net::State::Status);
     net::StatusRequestPacket status_request_packet;
 
-    socket.send(handshake_packet.serialize());
+    socket.send(net::serialize_packet(handshake_packet).data());
     utils::ok("sent handshake packet");
-    socket.send(status_request_packet.serialize());
+    socket.send(net::serialize_packet(status_request_packet).data());
     utils::ok("sent status request packet");
 
     auto response_packet = net::read_packet<net::ResponsePacket>(socket);
@@ -56,9 +56,9 @@ void Client::login()
         HOSTNAME_, net::DEFAULT_PORT, net::State::Login);
     net::LoginStartPacket login_start_packet("Steve");
 
-    socket.send(handshake_packet.serialize());
+    socket.send(net::serialize_packet(handshake_packet).data());
     utils::ok("sent handshake packet");
-    socket.send(login_start_packet.serialize());
+    socket.send(net::serialize_packet(login_start_packet).data());
     utils::ok("sent login start packet");
 
     auto login_success_packet = net::read_packet<net::LoginSuccessPacket>(socket);
@@ -76,7 +76,7 @@ void Client::login()
         switch (packet_id.v) {
         case 0x00: {
             net::KeepAliveClientPacket keepalive_packet(net::read_varint(payload, offset));
-            socket.send(keepalive_packet.serialize());
+            socket.send(net::serialize_packet(keepalive_packet).data());
             break;
         }
         case 0x40: {

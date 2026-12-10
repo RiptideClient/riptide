@@ -19,7 +19,7 @@ TARWI_MODULE(PacketModule) {
             15, 0, 47, 9, '1', '2', '7', '.', '0', '.', '0', '.', '1', 0xdd, 0x63, 1
         };
 
-        TARWI_EXPECT(handshake_packet.serialize() == expected);
+        TARWI_EXPECT(serialize_packet(handshake_packet).data() == expected);
     }
 
     TARWI_MODULE_MAIN()

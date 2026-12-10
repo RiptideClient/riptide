@@ -1,13 +1,13 @@
 #pragma once
 
-#include <cstdint>
-#include <utility>
-#include <type_traits>
 #include <riptide/net/types.h>
 #include <riptide/net/protocol.h>
 #include <riptide/net/socket.h>
+#include <riptide/net/serialized.h>
 #include <riptide/utils/error.h>
 #include <riptide/utils/logging.h>
+#include <utility>
+#include <type_traits>
 
 namespace riptide::net {
 
@@ -42,25 +42,6 @@ struct HandshakePacket {
         length = id.size() + varint_protocol.size() + address.length().size()
             + address.length().v + sizeof(port) + next_state_vi.size();
     }
-
-    constexpr std::vector<std::uint8_t> serialize() const
-    {
-        std::vector<std::uint8_t> bytes;
-
-        push_back_varint(length, bytes);
-        push_back_varint(id, bytes);
-        push_back_varint(std::to_underlying(protocol), bytes);
-
-        push_back_varint(address.length(), bytes);
-        for (const auto &ch : address)
-            bytes.push_back(ch);
-
-        bytes.push_back(port & 0xff);
-        bytes.push_back((port >> 8) & 0xff);
-        push_back_varint(std::to_underlying(next_state), bytes);
-
-        return bytes;
-    }
 };
 
 struct StatusRequestPacket {
@@ -71,16 +52,6 @@ struct StatusRequestPacket {
         : id(0)
     {
         length = id.size();
-    }
-
-    constexpr std::vector<std::uint8_t> serialize() const
-    {
-        std::vector<std::uint8_t> bytes;
-
-        push_back_varint(length, bytes);
-        push_back_varint(id, bytes);
-
-        return bytes;
     }
 };
 
@@ -95,20 +66,6 @@ struct LoginStartPacket {
         id = 0;
         length = id.size() + username.length().size() + username.length().v;
     }
-
-    constexpr std::vector<std::uint8_t> serialize() const
-    {
-        std::vector<std::uint8_t> bytes;
-
-        push_back_varint(length, bytes);
-        push_back_varint(id, bytes);
-
-        push_back_varint(username.length(), bytes);
-        for (const auto &ch : username)
-            bytes.push_back(ch);
-
-        return bytes;
-    }
 };
 
 struct KeepAliveClientPacket {
@@ -120,17 +77,6 @@ struct KeepAliveClientPacket {
         : id(0), rid(rid)
     {
         length = id.size() + rid.size();
-    }
-
-    constexpr std::vector<std::uint8_t> serialize() const
-    {
-        std::vector<std::uint8_t> bytes;
-
-        push_back_varint(length, bytes);
-        push_back_varint(id, bytes);
-        push_back_varint(rid, bytes);
-
-        return bytes;
     }
 };
 
@@ -200,5 +146,10 @@ T read_packet(const Socket &socket)
         throw utils::RiptideException("received unsupported packet");
     }
 }
+
+Serialized serialize_packet(const HandshakePacket &packet);
+Serialized serialize_packet(const StatusRequestPacket &packet);
+Serialized serialize_packet(const LoginStartPacket &packet);
+Serialized serialize_packet(const KeepAliveClientPacket &packet);
 
 } // namespace riptide::net

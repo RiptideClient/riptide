@@ -2,6 +2,8 @@
 add_library(riptide_net
     src/socket.cpp
     src/types.cpp
+    src/packet.cpp
+    src/serialized.cpp
 )
 
 target_include_directories(riptide_net PUBLIC

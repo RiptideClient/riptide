@@ -231,12 +231,6 @@ private:
     VarInt length_{};
 };
 
-// Helper that pushes back a VarInt into a std::vector<std::uint8_t>
-void push_back_varint(VarInt value, std::vector<std::uint8_t> &vector);
-
-// Helper that pushes back a VarLong into a std::vector<std::uint8_t>
-void push_back_varlong(VarLong value, std::vector<std::uint8_t> &vector);
-
 VarInt read_varint(const std::vector<uint8_t> &buf, size_t &offset);
 String read_string(const std::vector<std::uint8_t> &buf, size_t &offset);
 
